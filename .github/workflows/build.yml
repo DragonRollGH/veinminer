@@ -1,4 +1,4 @@
-name: Vein Miner 7ec3f5b
+name: Vein Miner c666da0
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -7,25 +7,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      HORIZON_SDK_BASE: https://dl.playhorizon.dev
       RUSTUP_TOOLCHAIN: 1.99.1
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: rustup toolchain install 1.99.1 --profile minimal --component rust-src --target wasm32-unknown-unknown
-      - run: cargo install --locked --git https://github.com/horizon-rust/horizon --rev 7ec3f5b46c2cd06bff377e8080bffef3e7edff19 cargo-horizon-mod
+      - run: cargo install --locked --git https://github.com/horizon-rust/horizon --rev c666da0ce8ba97d5542e9d321d40f9df10455e29 cargo-horizon-mod
       - run: cargo horizon-mod build --wasm
       - name: Verify WASM imports and archive
         run: |
           mkdir out
-          cp target/horizon-mod/gearbox_veinminer.hmod out/gearbox_veinminer-7ec3f5b.hmod
+          cp target/horizon-mod/gearbox_veinminer.hmod out/gearbox_veinminer-c666da0.hmod
           python3 .github/check.py out/*.hmod
           unzip -p out/*.hmod mod.wasm > "$RUNNER_TEMP/mod.wasm"
           node -e 'const m=new WebAssembly.Module(require("fs").readFileSync(process.env.RUNNER_TEMP+"/mod.wasm"));const i=WebAssembly.Module.imports(m);console.log(i.length,"imports");if(!i.length||i.some(x=>x.name.includes("clipboard_text")))process.exit(1)'
           cd out && sha256sum *.hmod > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: veinminer-7ec3f5b
+          name: veinminer-c666da0
           path: out/
           if-no-files-found: error
